@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reconnaître le phishing — Module de sensibilisation</title>
+<style>
+  :root{
+    --bg:#0f1720;
+    --surface:#16212e;
+    --surface-2:#1d2b3a;
+    --line:#2a3b4d;
+    --text:#e7eef6;
+    --muted:#9db0c4;
+    --brand:#38bdf8;
+    --brand-deep:#0ea5e9;
+    --ok:#34d399;
+    --ok-bg:rgba(52,211,153,.12);
+    --danger:#fb7185;
+    --danger-bg:rgba(251,113,133,.12);
+    --warn:#fbbf24;
+    --radius:14px;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+    --maxw:860px;
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#eef3f9; --surface:#ffffff; --surface-2:#f3f7fc; --line:#dbe6f1;
+      --text:#17222e; --muted:#5a6b7d; --shadow:0 10px 30px rgba(20,40,70,.12);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.6; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:var(--maxw); margin:0 auto; padding:0 18px}
+  header.hero{
+    padding:54px 18px 40px; text-align:center;
+    background:
+      radial-gradient(900px 400px at 50% -120px, rgba(56,189,248,.22), transparent 70%);
+    border-bottom:1px solid var(--line);
+  }
+  .eyebrow{
+    display:inline-block; font-size:.78rem; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--brand); border:1px solid var(--line); border-radius:999px;
+    padding:6px 14px; margin-bottom:18px; background:var(--surface);
+  }
+  h1{font-size:clamp(1.8rem,4.6vw,2.7rem); line-height:1.15; margin:.2em 0 .35em}
+  .lede{color:var(--muted); max-width:620px; margin:0 auto; font-size:1.05rem}
+  .hero-cta{margin-top:26px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap}
+  .btn{
+    cursor:pointer; border:1px solid var(--line); background:var(--surface);
+    color:var(--text); font:inherit; font-weight:600; padding:12px 20px;
+    border-radius:10px; text-decoration:none; transition:.15s; display:inline-block;
+  }
+  .btn:hover{transform:translateY(-1px); border-color:var(--brand)}
+  .btn.primary{background:linear-gradient(180deg,var(--brand),var(--brand-deep)); border-color:transparent; color:#04121c}
+  main{padding:14px 0 70px}
+  section{
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    padding:26px 24px; margin:22px 0; box-shadow:var(--shadow);
+  }
+  section h2{display:flex; align-items:center; gap:12px; margin:.1em 0 .6em; font-size:1.45rem}
+  section h2 .num{
+    flex:0 0 auto; width:34px; height:34px; border-radius:9px; display:grid; place-items:center;
+    background:var(--surface-2); color:var(--brand); font-size:.95rem; border:1px solid var(--line);
+  }
+  p{margin:.5em 0}
+  .muted{color:var(--muted)}
+  .grid{display:grid; gap:14px}
+  @media(min-width:640px){ .grid.cols-2{grid-template-columns:1fr 1fr} }
+  .flag{
+    border:1px solid var(--line); border-radius:12px; padding:16px; background:var(--surface-2);
+  }
+  .flag h3{margin:.1em 0 .3em; font-size:1.02rem; display:flex; align-items:center; gap:9px}
+  .flag .ic{font-size:1.15rem}
+  .flag code{
+    background:rgba(127,127,127,.14); padding:2px 7px; border-radius:6px;
+    font-size:.86em; word-break:break-all; color:var(--text);
+  }
+  .url-demo{font-family:ui-monospace,"Cascadia Code",Consolas,monospace; font-size:.9rem; margin-top:8px}
+  .hl-bad{color:var(--danger); font-weight:700; text-decoration:underline wavy var(--danger)}
+  .hl-ok{color:var(--ok); font-weight:700}
+  .callout{
+    border-left:4px solid var(--warn); background:rgba(251,191,36,.08);
+    padding:14px 16px; border-radius:0 10px 10px 0; margin:14px 0;
+  }
+  .callout.good{border-left-color:var(--ok); background:var(--ok-bg)}
+  .callout.bad{border-left-color:var(--danger); background:var(--danger-bg)}
+  ul.clean{list-style:none; padding:0; margin:.4em 0}
+  ul.clean li{padding:7px 0 7px 30px; position:relative; border-bottom:1px dashed var(--line)}
+  ul.clean li:last-child{border-bottom:0}
+  ul.clean li::before{content:"✓"; position:absolute; left:4px; color:var(--ok); font-weight:800}
+  ul.clean.x li::before{content:"✕"; color:var(--danger)}
+
+  /* Quiz */
+  .quiz-head{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px}
+  .score-pill{
+    background:var(--surface-2); border:1px solid var(--line); border-radius:999px;
+    padding:6px 14px; font-weight:700; font-size:.9rem;
+  }
+  .progress{height:8px; background:var(--surface-2); border-radius:999px; overflow:hidden; margin:14px 0 4px; border:1px solid var(--line)}
+  .progress > i{display:block; height:100%; width:0; background:linear-gradient(90deg,var(--brand),var(--ok)); transition:width .4s}
+  .card-q{
+    border:1px solid var(--line); border-radius:12px; padding:18px; background:var(--surface-2); margin-top:16px;
+  }
+  .q-kind{font-size:.74rem; text-transform:uppercase; letter-spacing:.1em; color:var(--muted)}
+  .q-specimen{
+    margin:12px 0; padding:14px; border-radius:10px; background:var(--bg);
+    border:1px solid var(--line); font-family:ui-monospace,Consolas,monospace;
+    font-size:.92rem; word-break:break-word; white-space:pre-wrap;
+  }
+  .q-actions{display:flex; gap:12px; flex-wrap:wrap; margin-top:6px}
+  .q-actions .btn{flex:1 1 150px; text-align:center}
+  .btn.choice-ok:hover{border-color:var(--ok)}
+  .btn.choice-bad:hover{border-color:var(--danger)}
+  .verdict{margin-top:16px; padding:14px 16px; border-radius:10px; display:none; animation:fade .25s}
+  .verdict.show{display:block}
+  .verdict.right{background:var(--ok-bg); border:1px solid var(--ok)}
+  .verdict.wrong{background:var(--danger-bg); border:1px solid var(--danger)}
+  .verdict b{display:block; margin-bottom:4px}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+  .next-row{margin-top:16px; text-align:right}
+  #finalCard{display:none; text-align:center; padding:26px}
+  #finalCard .big{font-size:2.4rem; font-weight:800; margin:6px 0}
+  .tag{display:inline-block; font-size:.78rem; padding:3px 9px; border-radius:6px; background:var(--surface-2); border:1px solid var(--line); margin:2px}
+  footer{color:var(--muted); font-size:.86rem; text-align:center; padding:30px 18px 50px; border-top:1px solid var(--line)}
+  .toc{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:20px}
+  .toc a{font-size:.9rem; color:var(--muted); text-decoration:none; border:1px solid var(--line); padding:7px 12px; border-radius:8px; background:var(--surface)}
+  .toc a:hover{color:var(--text); border-color:var(--brand)}
+  kbd{background:var(--surface-2); border:1px solid var(--line); border-bottom-width:2px; border-radius:5px; padding:1px 6px; font-size:.82em}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="eyebrow">Module de sensibilisation · Cybersécurité</span>
+    <h1>Reconnaître le phishing en 10&nbsp;minutes</h1>
+    <p class="lede">Le phishing (hameçonnage) vole vos identifiants et vos données bancaires via de faux
+      sites et de faux messages. Apprenez à repérer les signaux d'alerte — puis testez-vous.</p>
+    <div class="hero-cta">
+      <a class="btn primary" href="#signaux">Voir les signaux d'alerte</a>
+      <a class="btn" href="#quiz">Passer au quiz&nbsp;→</a>
+    </div>
+    <nav class="toc">
+      <a href="#cest-quoi">C'est quoi&nbsp;?</a>
+      <a href="#url">Décoder une URL</a>
+      <a href="#signaux">Signaux d'alerte</a>
+      <a href="#messages">Faux messages</a>
+      <a href="#quiz">Quiz</a>
+      <a href="#reflexes">Bons réflexes</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- 1 -->
+  <section id="cest-quoi">
+    <h2><span class="num">1</span> Le phishing, c'est quoi&nbsp;?</h2>
+    <p>Le <strong>phishing</strong> est une tentative de vous tromper pour que vous révéliez des
+      informations sensibles — mot de passe, numéro de carte, code — ou que vous installiez un logiciel
+      malveillant. L'attaquant se fait passer pour une source de confiance&nbsp;: votre banque,
+      un service public, un livreur, un collègue, un site connu.</p>
+    <div class="grid cols-2">
+      <div class="flag">
+        <h3><span class="ic">🎣</span> Le principe</h3>
+        <p class="muted">Un message crée une émotion (peur, urgence, curiosité, appât du gain) et vous
+          pousse à cliquer vite, <em>sans réfléchir</em>, vers un faux site qui copie l'original.</p>
+      </div>
+      <div class="flag">
+        <h3><span class="ic">🚪</span> Les canaux</h3>
+        <p class="muted">E-mail, SMS (« smishing »), appel téléphonique (« vishing »), QR code,
+          message sur les réseaux sociaux, ou résultat de recherche sponsorisé.</p>
+      </div>
+    </div>
+    <div class="callout">
+      <strong>À retenir&nbsp;:</strong> aucun outil n'est fiable à 100&nbsp;%. Même un détecteur
+      automatique donne une <em>estimation</em>, pas une garantie. Votre vigilance reste la meilleure défense.
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section id="url">
+    <h2><span class="num">2</span> Savoir lire une adresse (URL)</h2>
+    <p>La plupart des pièges se jouent dans l'adresse du lien. Le vrai domaine est ce qui se trouve
+      <strong>juste avant le premier «&nbsp;/&nbsp;»</strong>, en lisant de droite à gauche jusqu'au point.</p>
+    <div class="q-specimen">https://<span class="muted">compte.</span><span class="hl-ok">banque-exemple.fr</span><span class="muted">/connexion</span>
+→ domaine réel : <span class="hl-ok">banque-exemple.fr</span></div>
+    <div class="q-specimen">https://<span class="muted">banque-exemple.fr.</span><span class="hl-bad">verif-secure.ru</span><span class="muted">/login</span>
+→ domaine réel : <span class="hl-bad">verif-secure.ru</span> (ce n'est PAS votre banque&nbsp;!)</div>
+    <p class="muted">Dans le 2<sup>e</sup> exemple, « banque-exemple.fr » n'est qu'un
+      <strong>sous-domaine</strong> trompeur. Le site qui vous reçoit est <code>verif-secure.ru</code>.</p>
+    <div class="callout">
+      <strong>Le cadenas 🔒 ne prouve rien.</strong> <code>https://</code> signifie seulement que la
+      connexion est chiffrée — les sites de phishing en ont aussi. Il ne dit pas que le site est honnête.
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section id="signaux">
+    <h2><span class="num">3</span> Les signaux d'alerte d'une URL</h2>
+    <p class="muted">Ces indices sont exactement ceux qu'un détecteur par apprentissage automatique
+      mesure. Repérez-en un seul et votre vigilance doit monter d'un cran.</p>
+    <div class="grid cols-2">
+      <div class="flag">
+        <h3><span class="ic">🔢</span> Une adresse IP à la place du nom</h3>
+        <p class="muted">Un site légitime utilise un nom, pas une suite de chiffres.</p>
+        <div class="url-demo">http://<span class="hl-bad">185.63.12.44</span>/paypal/login</div>
+      </div>
+      <div class="flag">
+        <h3><span class="ic">@</span> Le symbole «&nbsp;@&nbsp;» dans le lien</h3>
+        <p class="muted">Tout ce qui précède le «&nbsp;@&nbsp;» est ignoré par le navigateur.</p>
+        <div class="url-demo">https://banque.fr<span class="hl-bad">@site-pirate.com</span></div>
+      </div>
+      <div class="flag">
+        <h3><span class="ic">🧩</span> Trop de sous-domaines / tirets</h3>
+        <p class="muted">Empiler des mots rassurants séparés par des points ou des tirets.</p>
+        <div class="url-demo">secure-login-<span class="hl-bad">impots</span>-gouv-verification.<span class="hl-bad">xyz</span></div>
+      </div>
+      <div class="flag">
+        <h3><span class="ic">🔤</span> Fautes & lettres substituées (typosquatting)</h3>
+        <p class="muted">Une lettre changée imite une marque connue.</p>
+        <div class="url-demo"><span class="hl-bad">paypa1.com</span> · <span class="hl-bad">micros0ft-support.com</span> · <span class="hl-bad">amaz0n.net</span></div>
+      </div>
+      <div class="flag">
+        <h3><span class="ic">📏</span> Une URL anormalement longue</h3>
+        <p class="muted">On noie le vrai domaine dans une longue chaîne illisible.</p>
+        <div class="url-demo">…/account/verify?session=8f3b…&redirect=…&token=…</div>
+      </div>
+      <div class="flag">
+        <h3><span class="ic">🧨</span> Mots « piège » & extensions douteuses</h3>
+        <p class="muted">« verify », « secure », « update », « account » + extension rare.</p>
+        <div class="url-demo">verify-account-secure.<span class="hl-bad">top</span></div>
+      </div>
+    </div>
+    <div class="callout good">
+      <strong>Le bon réflexe&nbsp;:</strong> survolez un lien (sans cliquer) pour voir l'adresse réelle en bas
+      de l'écran. Sur mobile, appuyez longuement pour l'afficher. En cas de doute, ne cliquez pas —
+      tapez vous-même l'adresse officielle ou passez par votre favori.
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section id="messages">
+    <h2><span class="num">4</span> Les signaux d'un faux message</h2>
+    <div class="grid cols-2">
+      <div>
+        <p class="muted" style="margin-top:0">Ce qui doit vous alerter&nbsp;:</p>
+        <ul class="clean x">
+          <li><strong>L'urgence&nbsp;:</strong> « votre compte sera suspendu sous 24h »</li>
+          <li><strong>La menace ou l'appât&nbsp;:</strong> amende, colis bloqué, remboursement, gain</li>
+          <li><strong>Un expéditeur bizarre&nbsp;:</strong> adresse qui ne colle pas à l'organisme</li>
+          <li><strong>Formule impersonnelle&nbsp;:</strong> « Cher client », pas votre nom</li>
+          <li><strong>Fautes</strong> d'orthographe ou tournures maladroites</li>
+          <li><strong>Pièce jointe</strong> inattendue (.zip, .html, .exe, facture)</li>
+          <li><strong>Demande de données</strong> sensibles par lien (mot de passe, carte, code SMS)</li>
+        </ul>
+      </div>
+      <div>
+        <p class="muted" style="margin-top:0">Ce qu'un organisme sérieux ne fera <em>jamais</em>&nbsp;:</p>
+        <ul class="clean x">
+          <li>Vous demander votre mot de passe complet</li>
+          <li>Réclamer un code reçu par SMS « pour vérification »</li>
+          <li>Exiger un paiement immédiat par carte-cadeau ou crypto</li>
+          <li>Vous presser de cliquer « sinon fermeture du compte »</li>
+        </ul>
+        <div class="callout bad" style="margin-top:14px">
+          Un vrai conseiller accepte que vous rappeliez le numéro officiel figurant au dos de votre carte
+          ou sur le site. Un escroc, lui, veut vous garder en ligne.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 QUIZ -->
+  <section id="quiz">
+    <div class="quiz-head">
+      <h2 style="margin:0"><span class="num">5</span> Quiz&nbsp;: phishing ou légitime&nbsp;?</h2>
+      <span class="score-pill" id="scorePill">Score : 0</span>
+    </div>
+    <p class="muted">Pour chaque cas, décidez. Vous aurez l'explication à chaque réponse.</p>
+    <div class="progress"><i id="bar"></i></div>
+
+    <div id="quizArea">
+      <div class="card-q" id="qCard">
+        <div class="q-kind" id="qKind"></div>
+        <div class="q-specimen" id="qSpecimen"></div>
+        <div class="q-actions">
+          <button class="btn choice-ok" data-choice="legit">✅ Légitime / sûr</button>
+          <button class="btn choice-bad" data-choice="phish">⚠️ Phishing / piège</button>
+        </div>
+        <div class="verdict" id="verdict"></div>
+        <div class="next-row">
+          <button class="btn primary" id="nextBtn" style="display:none">Suivant →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-q" id="finalCard">
+      <div class="q-kind">Résultat</div>
+      <div class="big" id="finalScore">—</div>
+      <p id="finalMsg" class="muted"></p>
+      <button class="btn primary" id="restartBtn">↻ Recommencer</button>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section id="reflexes">
+    <h2><span class="num">6</span> Vos bons réflexes</h2>
+    <div class="grid cols-2">
+      <div class="flag">
+        <h3><span class="ic">🛑</span> Avant de cliquer</h3>
+        <ul class="clean">
+          <li>Je vérifie l'expéditeur et je survole le lien</li>
+          <li>Je me méfie de l'urgence et des menaces</li>
+          <li>Dans le doute, je tape l'adresse officielle moi-même</li>
+        </ul>
+      </div>
+      <div class="flag">
+        <h3><span class="ic">🔐</span> Je me protège</h3>
+        <ul class="clean">
+          <li>Mots de passe uniques + gestionnaire de mots de passe</li>
+          <li>Double authentification (2FA) partout où c'est possible</li>
+          <li>Logiciels et navigateur à jour</li>
+        </ul>
+      </div>
+      <div class="flag">
+        <h3><span class="ic">🚨</span> J'ai cliqué / saisi mes infos</h3>
+        <ul class="clean">
+          <li>Je change le mot de passe concerné <strong>immédiatement</strong></li>
+          <li>Je préviens ma banque si des données bancaires sont en jeu</li>
+          <li>Je signale à mon service informatique / sécurité</li>
+        </ul>
+      </div>
+      <div class="flag">
+        <h3><span class="ic">📣</span> Je signale</h3>
+        <ul class="clean">
+          <li>E-mail suspect&nbsp;: <strong>Signal Spam</strong> ou la plateforme de mon organisation</li>
+          <li>SMS&nbsp;: transfert au <strong>33&nbsp;700</strong> (France)</li>
+          <li>Arnaque&nbsp;: <strong>cybermalveillance.gouv.fr</strong></li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout good">
+      <strong>La règle d'or&nbsp;:</strong> en cas de doute, on ne clique pas, on ne répond pas, on ne
+      transmet rien — on vérifie par un canal officiel que l'on connaît déjà.
+    </div>
+  </section>
+
+</main>
+
+<footer class="wrap">
+  <p>Module de sensibilisation au phishing — support pédagogique.
+    Les exemples d'URL et d'adresses sont fictifs et servent uniquement à l'apprentissage.</p>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  // Each item: specimen (text), kind label, answer ('phish'|'legit'), why (explanation)
+  var QUESTIONS = [
+    {
+      kind:"Lien dans un e-mail",
+      specimen:"https://www.service-public.fr/particuliers/vosdroits",
+      answer:"legit",
+      why:"Le domaine réel, juste avant le premier « / », est bien <b>service-public.fr</b> — le site officiel. Pas de sous-domaine trompeur, pas de faute, extension <code>.fr</code> cohérente."
+    },
+    {
+      kind:"Lien dans un SMS",
+      specimen:"http://185.63.12.44/colis/suivi-chronopost",
+      answer:"phish",
+      why:"Une <b>adresse IP</b> remplace le nom de domaine : un vrai transporteur n'utilise jamais ça. Le nom « chronopost » n'est qu'un chemin après le « / », pas le vrai site."
+    },
+    {
+      kind:"Adresse d'un site",
+      specimen:"https://impots.gouv.fr.verification-remboursement.xyz/login",
+      answer:"phish",
+      why:"Le vrai domaine est <b>verification-remboursement.xyz</b>. « impots.gouv.fr » n'est qu'un sous-domaine placé devant pour rassurer. Extension <code>.xyz</code> + mots piège = hameçonnage."
+    },
+    {
+      kind:"Expéditeur d'e-mail",
+      specimen:"De : \"PayPal Sécurité\" <service@paypa1-secure.com>",
+      answer:"phish",
+      why:"Regardez le domaine après le « @ » : <b>paypa1-secure.com</b> — le « l » de PayPal est remplacé par le chiffre « 1 » (typosquatting). Le vrai domaine est paypal.com."
+    },
+    {
+      kind:"Lien avec symbole @",
+      specimen:"https://www.ma-banque.fr@collecte-infos.com/acces",
+      answer:"phish",
+      why:"Le symbole <b>@</b> fait que le navigateur ignore tout ce qui le précède. La destination réelle est <b>collecte-infos.com</b>, pas votre banque."
+    },
+    {
+      kind:"Message reçu",
+      specimen:"URGENT : votre compte sera SUSPENDU sous 24h. Cliquez vite pour confirmer votre mot de passe et votre code bancaire.",
+      answer:"phish",
+      why:"Triple signal : <b>urgence</b> artificielle, <b>menace</b> de suspension, et demande de <b>mot de passe + code bancaire</b>. Aucun organisme sérieux ne procède ainsi."
+    },
+    {
+      kind:"Adresse d'un site",
+      specimen:"https://github.com/anthropics/anthropic-sdk-python",
+      answer:"legit",
+      why:"Domaine réel <b>github.com</b>, extension cohérente, pas de faute ni de sous-domaine suspect. Le reste (« /anthropics/… ») n'est qu'un chemin interne normal."
+    },
+    {
+      kind:"Résultat de recherche sponsorisé",
+      specimen:"Assurance Maladie — Ameli\nhttps://ameli-remboursement-secure.top/connexion",
+      answer:"phish",
+      why:"Le nom affiché dit « Ameli » mais le domaine est <b>ameli-remboursement-secure.top</b> : tirets, mots piège (« secure ») et extension rare <code>.top</code>. Le vrai site est ameli.fr."
+    }
+  ];
+
+  var i = 0, score = 0, answered = false;
+  var qKind = document.getElementById('qKind');
+  var qSpec = document.getElementById('qSpecimen');
+  var verdict = document.getElementById('verdict');
+  var nextBtn = document.getElementById('nextBtn');
+  var scorePill = document.getElementById('scorePill');
+  var bar = document.getElementById('bar');
+  var qCard = document.getElementById('qCard');
+  var finalCard = document.getElementById('finalCard');
+  var choiceBtns = document.querySelectorAll('.q-actions .btn');
+
+  function render(){
+    answered = false;
+    var q = QUESTIONS[i];
+    qKind.textContent = q.kind + "  ·  cas " + (i+1) + "/" + QUESTIONS.length;
+    qSpec.textContent = q.specimen;
+    verdict.className = "verdict";
+    verdict.innerHTML = "";
+    nextBtn.style.display = "none";
+    choiceBtns.forEach(function(b){ b.disabled = false; b.style.opacity = 1; });
+    bar.style.width = ((i)/QUESTIONS.length*100) + "%";
+  }
+
+  function choose(choice){
+    if(answered) return;
+    answered = true;
+    var q = QUESTIONS[i];
+    var correct = (choice === q.answer);
+    if(correct) score++;
+    scorePill.textContent = "Score : " + score;
+    choiceBtns.forEach(function(b){ b.disabled = true; b.style.opacity = .55; });
+    verdict.classList.add("show", correct ? "right" : "wrong");
+    var head = correct ? "✅ Bonne réponse" : "❌ Raté";
+    var truth = q.answer === "phish" ? "C'était un PHISHING." : "C'était LÉGITIME.";
+    verdict.innerHTML = "<b>" + head + " — " + truth + "</b>" + q.why;
+    nextBtn.style.display = "inline-block";
+    bar.style.width = ((i+1)/QUESTIONS.length*100) + "%";
+  }
+
+  function next(){
+    i++;
+    if(i >= QUESTIONS.length){ finish(); return; }
+    render();
+    document.getElementById('quiz').scrollIntoView({behavior:"smooth", block:"start"});
+  }
+
+  function finish(){
+    qCard.style.display = "none";
+    finalCard.style.display = "block";
+    var pct = Math.round(score/QUESTIONS.length*100);
+    document.getElementById('finalScore').textContent = score + " / " + QUESTIONS.length + "  (" + pct + "%)";
+    var msg;
+    if(pct === 100){ msg = "Sans faute 👏 Vous avez l'œil. Gardez ces réflexes au quotidien."; }
+    else if(pct >= 75){ msg = "Très bien. Revoyez les cas manqués pour verrouiller les derniers pièges."; }
+    else if(pct >= 50){ msg = "Pas mal, mais un escroc peut encore passer. Relisez la section « Signaux d'alerte »."; }
+    else { msg = "À retravailler : reprenez les sections 2 à 4, puis refaites le quiz."; }
+    document.getElementById('finalMsg').textContent = msg;
+    bar.style.width = "100%";
+  }
+
+  function restart(){
+    i = 0; score = 0;
+    scorePill.textContent = "Score : 0";
+    finalCard.style.display = "none";
+    qCard.style.display = "block";
+    render();
+    document.getElementById('quiz').scrollIntoView({behavior:"smooth", block:"start"});
+  }
+
+  choiceBtns.forEach(function(b){
+    b.addEventListener('click', function(){ choose(b.getAttribute('data-choice')); });
+  });
+  nextBtn.addEventListener('click', next);
+  document.getElementById('restartBtn').addEventListener('click', restart);
+
+  render();
+})();
+</script>
+</body>
+</html>
